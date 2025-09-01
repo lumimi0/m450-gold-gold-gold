@@ -1,0 +1,65 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.5'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+group = 'com.bbzbl'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = '21'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Existing dependencies
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // Test dependencies for M450 LB1
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.1'
+    testImplementation 'org.mockito:mockito-core:5.8.0'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.8.0'
+    testImplementation 'org.mockito:mockito-inline:5.2.0' // Für static mocking
+
+    // Optional: Für bessere Test-Reports
+    testImplementation 'org.assertj:assertj-core:3.24.2'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+
+    // Test-Output konfigurieren für M450 Bewertung
+    testLogging {
+        events "passed", "skipped", "failed"
+        exceptionFormat "full"
+        showStandardStreams = true
+    }
+
+    // Test-Reports generieren
+    reports {
+        html.required = true
+        junitXml.required = true
+    }
+}
+
+// Task für automatisierte Test-Ausführung (3 Punkte Automatisierung)
+tasks.register('runAllM450Tests', Test) {
+    description = 'Führt alle M450 Unit-Tests aus'
+    group = 'M450'
+
+    include '**/CaseServiceTest.class'
+    include '**/InventoryServiceTimeFreezeTest.class'
+    include '**/CaseStatisticsServiceTest.class'
+
+    testLogging {
+        events "passed", "skipped", "failed"
+        showStandardStreams = true
+    }
+}
